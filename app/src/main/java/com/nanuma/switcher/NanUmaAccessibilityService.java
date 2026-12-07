@@ -19,7 +19,10 @@ public class NanUmaAccessibilityService extends AccessibilityService {
     public static final String PREFS = "nanuma_accessibility";
     public static final String KEY_ACCOUNT_ID = "pending_account_id";
     public static final String KEY_ARMED_AT = "armed_at";
-    private static final long ARM_WINDOW_MS = 120_000L;
+    private long armWindowMs() {
+        try { return getSharedPreferences(MainActivity.SETTINGS_PREFS, MODE_PRIVATE).getLong(MainActivity.KEY_ARM_WINDOW_MS, 120_000L); }
+        catch (Exception e) { return 120_000L; }
+    }
     private boolean filling = false;
 
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -34,7 +37,7 @@ public class NanUmaAccessibilityService extends AccessibilityService {
         String accountId = prefs.getString(KEY_ACCOUNT_ID, "");
         long armedAt = prefs.getLong(KEY_ARMED_AT, 0L);
         if (accountId.isEmpty()) return;
-        if (armedAt == 0L || System.currentTimeMillis() - armedAt > ARM_WINDOW_MS) {
+        if (armedAt == 0L || System.currentTimeMillis() - armedAt > armWindowMs()) {
             clearPending(prefs);
             return;
         }
