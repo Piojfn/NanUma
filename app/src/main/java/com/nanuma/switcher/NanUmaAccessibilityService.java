@@ -41,9 +41,9 @@ public class NanUmaAccessibilityService extends AccessibilityService {
 
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return;
+        List<AccessibilityNodeInfo> nodes = new ArrayList<>();
         try {
             if (root.getPackageName() == null || !MainActivity.GAME_PACKAGE.contentEquals(root.getPackageName())) return;
-            List<AccessibilityNodeInfo> nodes = new ArrayList<>();
             collect(root, nodes);
             AccessibilityNodeInfo emailNode = null;
             AccessibilityNodeInfo passwordNode = null;
