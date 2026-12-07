@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setPadding(dp(18),dp(18),dp(18),dp(12)); root.setBackgroundColor(0xFFF7F5FA);
         TextView title=text("🐎 NanUma",28); title.setTypeface(null,1); root.addView(title);
         TextView sub=text("台服賽馬娘・帳號管理器",14); sub.setTextColor(0xFF777181); root.addView(sub);
-        countLabel=text("已保存 "+accounts.size()+" 個帳號"); countLabel.setPadding(0,dp(12),0,dp(8)); root.addView(countLabel);
+        countLabel=text("已保存 "+accounts.size()+" 個帳號",14); countLabel.setPadding(0,dp(12),0,dp(8)); root.addView(countLabel);
         search=new EditText(this); search.setSingleLine(true); search.setHint("搜尋名稱或電子郵件"); search.setCompoundDrawablePadding(dp(8)); root.addView(search,new LinearLayout.LayoutParams(-1,dp(52)));
         search.addTextChangedListener(new android.text.TextWatcher(){ public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){ render(); } public void afterTextChanged(android.text.Editable e){} });
         LinearLayout actions=new LinearLayout(this); actions.setOrientation(0);

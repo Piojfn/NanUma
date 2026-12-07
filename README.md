@@ -40,4 +40,3 @@ gradle assembleDebug
 
 ## 安全
 帳號資料以 AES-GCM 加密後儲存在 App 私有目錄，金鑰由 Android Keystore 管理。解除安裝 App 或清除 App 資料會使本機保險庫遺失。請先確認你有遊戲官方帳號的復原方式。
-# NanUma

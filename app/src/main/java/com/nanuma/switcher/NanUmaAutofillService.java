@@ -3,6 +3,7 @@ package com.nanuma.switcher;
 import android.app.assist.AssistStructure;
 import android.os.CancellationSignal;
 import android.service.autofill.*;
+import android.view.autofill.AutofillId;
 import android.view.autofill.AutofillValue;
 import android.widget.RemoteViews;
 import java.util.ArrayList;
