@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nanuma_accessibility_description">僅在使用者選擇帳號並啟動台服賽馬娘後，協助填入該遊戲登入欄位；不讀取其他 App，不會自動按下登入。</string>
+</resources>

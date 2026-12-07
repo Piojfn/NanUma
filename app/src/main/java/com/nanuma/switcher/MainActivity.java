@@ -12,6 +12,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.TextUtils;
+import android.content.ComponentName;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -134,7 +136,22 @@ public class MainActivity extends Activity {
         scroll.addView(accountList, new ScrollView.LayoutParams(-1, -2));
         LinearLayout.LayoutParams scp = new LinearLayout.LayoutParams(-1, 0, 1); scp.topMargin = dp(8); page.addView(scroll, scp);
 
-        TextView footer = label("提示：選擇帳號會啟動台服賽馬娘。若遊戲登入欄位支援 Android 自動填入，可從鍵盤或欄位選單選擇 NanUma。", 11, MUTED, false);
+        LinearLayout assist = row();
+        assist.setPadding(dp(12), dp(10), dp(12), dp(10));
+        assist.setBackground(shape(Color.WHITE, 14, 0xFFE8E2ED));
+        LinearLayout assistText = column();
+        assistText.addView(label("登入輔助", 13, INK, true));
+        assistText.addView(label(isAccessibilityEnabled() ? "已啟用：只在台服賽馬娘填入所選帳號" : "尚未啟用：需要你在系統設定授權", 11, MUTED, false));
+        assist.addView(assistText, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView setupAssist = label(isAccessibilityEnabled() ? "管理" : "設定", 12, Color.WHITE, true);
+        setupAssist.setGravity(Gravity.CENTER); setupAssist.setPadding(dp(14), dp(9), dp(14), dp(9));
+        setupAssist.setBackground(shape(PURPLE, 12, 0));
+        setupAssist.setOnClickListener(v -> openAccessibilitySettings());
+        assist.addView(setupAssist);
+        LinearLayout.LayoutParams assistParams = new LinearLayout.LayoutParams(-1, -2);
+        assistParams.topMargin = dp(12); page.addView(assist, assistParams);
+
+        TextView footer = label("自動填入只會在你選擇帳號後觸發，限台服賽馬娘且有效 2 分鐘；不會自動按登入。若遊戲欄位不允許無障礙輸入，請使用複製密碼備援。", 11, MUTED, false);
         footer.setPadding(dp(3), dp(10), dp(3), 0); page.addView(footer);
         setContentView(page);
         updateFilters(); renderAccounts();
@@ -210,8 +227,34 @@ public class MainActivity extends Activity {
     private void selectAndLaunch(Account a) {
         selectedId = a.id; renderAccounts();
         new AlertDialog.Builder(this).setTitle("已選擇「" + a.name + "」")
-            .setMessage("即將開啟台服賽馬娘。若登入欄位支援 Android 自動填入，可在遊戲中選擇 NanUma 的帳號資料。")
-            .setNegativeButton("稍後", null).setPositiveButton("啟動遊戲", (d, w) -> launchGame()).show();
+            .setMessage("NanUma 將在你啟動台服賽馬娘後，嘗試填入這組帳號與密碼。只會處理賽馬娘登入畫面，不會自動按下登入。")
+            .setNegativeButton("稍後", null)
+            .setPositiveButton(isAccessibilityEnabled() ? "啟動並填入" : "設定自動輸入", (d, w) -> {
+                if (!isAccessibilityEnabled()) {
+                    toast("請在系統設定中啟用「NanUma 登入輔助」，再回來選擇帳號");
+                    openAccessibilitySettings();
+                    return;
+                }
+                getSharedPreferences(NanUmaAccessibilityService.PREFS, MODE_PRIVATE).edit()
+                    .putString(NanUmaAccessibilityService.KEY_ACCOUNT_ID, a.id)
+                    .putLong(NanUmaAccessibilityService.KEY_ARMED_AT, System.currentTimeMillis()).apply();
+                launchGame();
+            }).show();
+    }
+
+    private boolean isAccessibilityEnabled() {
+        String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (TextUtils.isEmpty(enabled)) return false;
+        String target = new ComponentName(this, NanUmaAccessibilityService.class).flattenToString();
+        TextUtils.SimpleStringSplitter splitter = new TextUtils.SimpleStringSplitter(':');
+        splitter.setString(enabled);
+        while (splitter.hasNext()) if (target.equalsIgnoreCase(splitter.next())) return true;
+        return false;
+    }
+
+    private void openAccessibilitySettings() {
+        try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+        catch (Exception e) { toast("無法開啟無障礙設定，請從 Android 設定手動進入"); }
     }
 
     private void editAccount(Account old) {
