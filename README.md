@@ -1,42 +1,31 @@
-# NanUma Android Account Switcher
+# NanUma 1.1.0
 
-台服賽馬娘多帳號管理器 Android 原生專案。最低 Android 8.0 (API 26)。
+Android account manager for Taiwan-server Uma Musume.
 
-## 功能
-- 無固定帳號數量上限（實際受手機儲存空間限制）
-- 新增、編輯、刪除、搜尋、收藏帳號
-- AES-256-GCM 加密本機帳號保險庫，金鑰保存在 Android Keystore
-- 啟動台服遊戲
-- Android AutofillService：若遊戲登入欄位有提供 Android Autofill hints，系統可顯示 NanUma 帳號供選擇
+## Features
+- Manage 30+ accounts (no fixed account-count limit in the UI)
+- Search by nickname, email, or note
+- Favorites filter and account notes
+- Add, edit, and delete saved accounts
+- AES-GCM encrypted local vault; key stored in Android Keystore
+- Launch the installed Taiwan-server game package
+- Android Autofill provider with additional field-detection heuristics
+- Copy-password fallback for login screens that do not expose a compatible password field
+- Updated dark-purple / gold trainer-selection interface
 
-## 建置
-1. 安裝 Android Studio（建議最新版）及 Android SDK 35、JDK 17。
-2. 用 Android Studio 開啟此資料夾 `NanUma`。
-3. 等待 Gradle Sync 完成。
-4. 選擇 Build > Build Bundle(s) / APK(s) > Build APK(s)。
-5. APK 通常位於 `app/build/outputs/apk/debug/app-debug.apk`。
+## Important limitations
+Android Autofill only works when the target game's login screen exposes compatible editable fields to Android's Autofill framework. Some games use custom WebView/native controls that do not expose username/password semantics. NanUma cannot bypass that limitation or read/modify another app's private session. If the game exposes only the email field, the password may still need to be pasted manually using the account card's **複製密碼** action.
 
-命令列建置：
+Autofill fills fields; it does not press the game's Login button. Review the filled credentials and submit the login inside the game yourself. No Accessibility auto-clicking or session modification is included.
 
-```bash
-gradle assembleDebug
-```
+Passwords are encrypted at rest in the app's private storage using AES-256-GCM with a key in Android Keystore. The copy-password fallback places the password on the system clipboard, so paste it promptly and avoid sharing clipboard contents.
 
-## 使用
-1. 安裝並開啟 NanUma。
-2. 新增帳號名稱、電子郵件／小萌帳號及密碼。
-3. 點選帳號的「選擇」會設定目前選取帳號並嘗試啟動遊戲。
-4. 如要使用自動填入，點「啟用自動填入」，在 Android 設定中選擇 NanUma。
-5. 在遊戲登入畫面點擊輸入欄位，若系統提供自動填入建議，選擇 NanUma 及對應帳號。
+## Build
+- Android Gradle Plugin 8.7.3
+- Gradle 8.9
+- JDK 17
+- compileSdk 35, minSdk 26
 
-## 重要限制
-- NanUma 不會也不能直接替換遊戲私有資料、登入 Token 或伺服器 Session。
-- Android Autofill 只有在遊戲登入欄位暴露相容的 Autofill 欄位時才能運作；如果遊戲使用自訂輸入元件而不支援 Autofill，仍需手動輸入。
-- 目前「選擇帳號」會啟動遊戲，不會自動登出目前遊戲帳號。請先在遊戲內登出，再使用 Autofill 選擇另一組帳號。
-- 請勿將帳密匯出或分享給他人。本版本不提供雲端同步。
+Run `gradle --no-daemon assembleDebug`. APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## 台服遊戲套件名稱
-目前預設 `com.komoe.kmumamusumegp`。若你安裝的台服版本套件名稱不同，請修改 `MainActivity.java` 的 `GAME_PACKAGE` 及 Manifest 的 `<queries>`。
-
-## 安全
-帳號資料以 AES-GCM 加密後儲存在 App 私有目錄，金鑰由 Android Keystore 管理。解除安裝 App 或清除 App 資料會使本機保險庫遺失。請先確認你有遊戲官方帳號的復原方式。
+GitHub Actions workflow: `.github/workflows/android.yml`.
