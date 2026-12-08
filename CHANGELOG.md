@@ -1,25 +1,25 @@
-# Changelog
+# 更新日誌
 
 ## 2.1.3
-- Moved the fixed debug signing key out of the repository into GitHub Secrets (NANUMA_DEBUG_KEY_PEM / NANUMA_DEBUG_CERT_PEM), with a newly rotated key, so the repository can be made public without exposing the key. The workflow passes the secrets to the build as environment variables and build.gradle rebuilds the signing keystore from them.
-- Note: the signing key changed once more, so this version cannot install over 2.1.2 or earlier. Uninstall the old app one last time, then install 2.1.3; all later updates will install over it normally.
+- 固定 debug 簽名金鑰已從 repo 移出，改存放在 GitHub Secrets（NANUMA_DEBUG_KEY_PEM / NANUMA_DEBUG_CERT_PEM），並換上全新金鑰，讓 repo 可以公開而不暴露金鑰。workflow 會把 Secrets 以環境變數傳給建置流程，build.gradle 再用它們重建簽名 keystore。
+- 注意：簽名金鑰又換了一次，所以這版無法直接覆蓋安裝在 2.1.2 或更舊版本上。請最後一次先移除舊版再安裝 2.1.3，之後的更新都能直接覆蓋安裝。
 
 ## 2.1.2
-- Fixed the account-count label ("N 個帳號") in the hero card being clipped at the bottom: the 16dp top margin was applied to that label only, pushing it below the stats row's bounds. The margin now sits on the stats row itself and both labels include font padding, so the count and the "◆ 本機加密保管" label align and render fully.
+- 修復主畫面卡片裡「N 個帳號」標籤下半截被切掉的問題：原本 16dp 的上邊距只加在這個標籤上，把它推到統計列的範圍之外。現在邊距改加在統計列本身，兩個標籤也都補上字體內距，帳號數和「◆ 本機加密保管」標籤能對齊且完整顯示。
 
 ## 2.1.1
-- Fixed the "package conflicts with existing package" install error: every GitHub Actions build previously used a fresh, temporary debug signing key, so new APKs could not install over the previous version. Builds now use a fixed debug signing key stored in the repository (signing/debug-key.pem + signing/debug-cert.pem), so future updates install over the existing app without conflict.
-- Note: because the old builds were signed with a one-time key that no longer exists, this version cannot install over 2.1.0 or earlier. Uninstall the old app once, then install 2.1.1; from then on updates will install normally.
+- 修復「應用程式套件與現有套件衝突」的安裝錯誤：先前 GitHub Actions 每次建置都用一把全新的一次性 debug 簽名金鑰，導致新版 APK 無法覆蓋舊版。改用固定簽名金鑰後，之後的更新都能直接覆蓋安裝，不再衝突。
+- 注意：舊版用的一次性金鑰已不存在，所以這版無法直接覆蓋 2.1.0 或更舊版本。請先移除舊版一次再安裝 2.1.1，之後的更新就能正常覆蓋。
 
 ## 2.1.0
-- Added a Settings screen, opened from the gear button on the home screen.
-- Added theme mode: follow system, light, or dark, applied across the whole UI.
-- Added autofill validity window options of 1, 2, or 5 minutes (previously fixed at 2 minutes).
-- Added optional auto-clear of the clipboard 30 seconds after copying a password (on by default).
-- Fixed an accessibility service compile error (the collected node list was declared inside the try block and not visible in finally) that broke the 2.0.0 build.
+- 新增設定畫面，從主畫面的齒輪按鈕進入。
+- 新增主題模式：跟隨系統、淺色或深色，全畫面套用。
+- 自動填入有效時間新增 1、2、5 分鐘選項（先前固定為 2 分鐘）。
+- 新增複製密碼後 30 秒自動清除剪貼簿（預設開啟）。
+- 修復無障礙服務的編譯錯誤（收集到的節點清單宣告在 try 區塊內，finally 裡看不到），這個錯誤曾讓 2.0.0 建置失敗。
 
 ## 2.0.0
-- Added explicit one-shot Accessibility-assisted login field entry, restricted to the Taiwan Uma Musume package.
-- Added in-app status and shortcut to Android Accessibility settings.
-- Added two-minute pending-account expiry and no-auto-submit behavior.
-- Kept Autofill and copy-password fallback.
+- 新增明確的一次性無障礙輔助登入欄位填入，僅限台服賽馬娘套件。
+- 新增 App 內狀態顯示與前往 Android 無障礙設定的捷徑。
+- 新增待用帳號 2 分鐘到期與不自動按下登入的行為。
+- 保留自動填入與複製密碼備援。
