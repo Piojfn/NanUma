@@ -3,9 +3,25 @@ plugins { id 'com.android.application' }
 // Fixed debug signing key: GitHub Actions runners generate a new random
 // debug keystore on every build, which makes Android refuse to install a
 // new APK over the previous one ("package conflicts with existing package").
-// The repo therefore carries a fixed key pair (signing/debug-key.pem +
-// signing/debug-cert.pem); before configuring the app we convert them into
-// a keystore with openssl and sign every debug build with that same key.
+// The fixed key pair is supplied via GitHub Secrets (see below) so the repo
+// can be public without exposing the key; before configuring the app we
+// convert the pair into a keystore with openssl and sign every debug build
+// with that same key.
+// Preferred source: GitHub Secrets passed in as environment variables by the
+// workflow (NANUMA_DEBUG_KEY_PEM / NANUMA_DEBUG_CERT_PEM). When present they
+// are written into the checkout's signing/ folder (never committed) so the
+// keystore below is always built from the secret key. When absent, PEM files
+// already in the repo are used as a fallback.
+def envKey = System.getenv('NANUMA_DEBUG_KEY_PEM')
+def envCert = System.getenv('NANUMA_DEBUG_CERT_PEM')
+if (envKey && envCert) {
+    def keyFile = rootProject.file('signing/debug-key.pem')
+    def certFile = rootProject.file('signing/debug-cert.pem')
+    keyFile.parentFile.mkdirs()
+    keyFile.text = envKey.endsWith('\n') ? envKey : envKey + '\n'
+    certFile.text = envCert.endsWith('\n') ? envCert : envCert + '\n'
+}
+
 def fixedKeystore = rootProject.file('signing/debug.keystore')
 if (!fixedKeystore.exists()) {
     try {
