@@ -112,8 +112,10 @@ public class MainActivity extends Activity {
         hero.setPadding(dp(18), dp(18), dp(18), dp(18));
         hero.setBackground(shape(Color.rgb(54, 43, 72), 24, 0));
         LinearLayout brand = row();
-        TextView horse = label("♞", 30, Color.WHITE, true);
-        brand.addView(horse, new LinearLayout.LayoutParams(dp(42), -2));
+        android.widget.ImageView horse = new android.widget.ImageView(this);
+        horse.setImageResource(R.mipmap.ic_launcher);
+        horse.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        brand.addView(horse, new LinearLayout.LayoutParams(dp(42), dp(42)));
         LinearLayout brandText = column();
         brandText.addView(label("NanUma", 27, Color.WHITE, true));
         brandText.addView(label("TRAINER ACCOUNT SELECTOR", 10, 0xFFD8CDE7, true));
