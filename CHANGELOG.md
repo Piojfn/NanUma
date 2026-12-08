@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.3
+- Moved the fixed debug signing key out of the repository into GitHub Secrets (NANUMA_DEBUG_KEY_PEM / NANUMA_DEBUG_CERT_PEM), with a newly rotated key, so the repository can be made public without exposing the key. The workflow passes the secrets to the build as environment variables and build.gradle rebuilds the signing keystore from them.
+- Note: the signing key changed once more, so this version cannot install over 2.1.2 or earlier. Uninstall the old app one last time, then install 2.1.3; all later updates will install over it normally.
+
 ## 2.1.2
 - Fixed the account-count label ("N 個帳號") in the hero card being clipped at the bottom: the 16dp top margin was applied to that label only, pushing it below the stats row's bounds. The margin now sits on the stats row itself and both labels include font padding, so the count and the "◆ 本機加密保管" label align and render fully.
 
