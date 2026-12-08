@@ -1,8 +1,42 @@
 plugins { id 'com.android.application' }
 
+// Fixed debug signing key: GitHub Actions runners generate a new random
+// debug keystore on every build, which makes Android refuse to install a
+// new APK over the previous one ("package conflicts with existing package").
+// The repo therefore carries a fixed key pair (signing/debug-key.pem +
+// signing/debug-cert.pem); before configuring the app we convert them into
+// a keystore with openssl and sign every debug build with that same key.
+def fixedKeystore = rootProject.file('signing/debug.keystore')
+if (!fixedKeystore.exists()) {
+    try {
+        def proc = ['openssl', 'pkcs12', '-export',
+                '-inkey', rootProject.file('signing/debug-key.pem').absolutePath,
+                '-in', rootProject.file('signing/debug-cert.pem').absolutePath,
+                '-name', 'androiddebugkey',
+                '-out', fixedKeystore.absolutePath,
+                '-passout', 'pass:android',
+                '-keypbe', 'PBE-SHA1-3DES', '-certpbe', 'PBE-SHA1-3DES', '-macalg', 'SHA1'].execute()
+        proc.waitFor()
+    } catch (Exception ignored) {
+        // If generation fails, fall back to the default debug signing below.
+    }
+}
+
 android {
     namespace 'com.nanuma.switcher'
     compileSdk 35
+
+    signingConfigs {
+        fixedDebug {
+            if (fixedKeystore.exists()) {
+                storeFile fixedKeystore
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
+
     defaultConfig {
         applicationId 'com.nanuma.switcher'
         minSdk 26
@@ -10,6 +44,15 @@ android {
         versionCode 5
         versionName '2.1.1'
     }
+
+    buildTypes {
+        debug {
+            if (fixedKeystore.exists()) {
+                signingConfig signingConfigs.fixedDebug
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
