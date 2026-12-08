@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -28,10 +28,9 @@ jobs:
 
       - name: Build debug APK
         env:
-            NANUMA_DEBUG_KEY_PEM: ${{ secrets.NANUMA_DEBUG_KEY_PEM }}
-            NANUMA_DEBUG_CERT_PEM: ${{ secrets.NANUMA_DEBUG_CERT_PEM }}
+          NANUMA_DEBUG_KEY_PEM: ${{ secrets.NANUMA_DEBUG_KEY_PEM }}
+          NANUMA_DEBUG_CERT_PEM: ${{ secrets.NANUMA_DEBUG_CERT_PEM }}
         run: gradle --no-daemon assembleDebug
-        
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -40,3 +39,20 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Read version
+        id: version
+        run: echo "version=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" app/build.gradle)" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk "NanUma-v${{ steps.version.outputs.version }}.apk"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: NanUma v${{ steps.version.outputs.version }}
+          files: NanUma-v${{ steps.version.outputs.version }}.apk
+          body: |
+            NanUma v${{ steps.version.outputs.version }} debug APK.
+            See CHANGELOG.md in the repository for what changed in this version.
