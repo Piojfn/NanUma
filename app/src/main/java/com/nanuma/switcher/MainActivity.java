@@ -134,9 +134,13 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams dpv = new LinearLayout.LayoutParams(-1, -2); dpv.topMargin = dp(5); hero.addView(desc, dpv);
         LinearLayout stats = row();
         countLabel = label("0 個帳號", 13, Color.WHITE, true);
+        countLabel.setIncludeFontPadding(true);
         TextView encrypted = label("◆ 本機加密保管", 11, 0xFFE7D9B9, true);
-        LinearLayout.LayoutParams statp = new LinearLayout.LayoutParams(0, -2, 1); statp.topMargin = dp(16);
-        stats.addView(countLabel, statp); stats.addView(encrypted, new LinearLayout.LayoutParams(-2, -2)); hero.addView(stats);
+        encrypted.setIncludeFontPadding(true);
+        stats.addView(countLabel, new LinearLayout.LayoutParams(0, -2, 1));
+        stats.addView(encrypted, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams statp = new LinearLayout.LayoutParams(-1, -2); statp.topMargin = dp(16);
+        hero.addView(stats, statp);
         page.addView(hero);
 
         searchBox = new EditText(this);
