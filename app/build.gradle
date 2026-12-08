@@ -38,9 +38,48 @@ if (!fixedKeystore.exists()) {
     }
 }
 
+// App icon: binary files cannot be committed through the current tooling,
+// so the launcher icon PNG is stored as base64 text chunks in icon/ and
+// decoded at configuration time into app/generated/iconRes, which is added
+// as an extra res source dir below. The same image serves as the legacy
+// mipmap icon and as the adaptive-icon foreground (its background colour
+// matches @color/ic_launcher_background, so the layers blend seamlessly).
+def iconChunks = fileTree(rootProject.file('icon')) { include 'icon-*.txt' }.files.sort { it.name }
+def iconResDir = new File(projectDir, 'generated/iconRes')
+if (!iconChunks.isEmpty()) {
+    try {
+        def b64 = iconChunks.collect { it.getText('UTF-8').trim() }.join()
+        def pngBytes = java.util.Base64.getDecoder().decode(b64)
+        ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'].each { String dir ->
+            ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'].each { String name ->
+                def out = new File(iconResDir, dir + '/' + name)
+                out.parentFile.mkdirs()
+                out.bytes = pngBytes
+            }
+        }
+        def adaptive = '<?xml version="1.0" encoding="utf-8"?>\n' +
+            '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n' +
+            '    <background android:drawable="@color/ic_launcher_background"/>\n' +
+            '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n' +
+            '</adaptive-icon>\n'
+        ['ic_launcher.xml', 'ic_launcher_round.xml'].each { String name ->
+            def out = new File(iconResDir, 'mipmap-anydpi-v26/' + name)
+            out.parentFile.mkdirs()
+            out.setText(adaptive, 'UTF-8')
+        }
+    } catch (Exception ignored) {
+        // If decoding fails, the build simply keeps the default icon.
+    }
+}
+
 android {
     namespace 'com.nanuma.switcher'
     compileSdk 35
+    sourceSets {
+        main {
+            res.srcDirs = ['src/main/res', new File(projectDir, 'generated/iconRes')]
+        }
+    }
 
     signingConfigs {
         fixedDebug {
@@ -57,8 +96,8 @@ android {
         applicationId 'com.nanuma.switcher'
         minSdk 26
         targetSdk 35
-        versionCode 7
-        versionName '2.1.3'
+        versionCode 8
+        versionName '2.1.4'
     }
 
     buildTypes {
