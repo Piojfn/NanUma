@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1
+- Fixed the "package conflicts with existing package" install error: every GitHub Actions build previously used a fresh, temporary debug signing key, so new APKs could not install over the previous version. Builds now use a fixed debug signing key stored in the repository (signing/debug-key.pem + signing/debug-cert.pem), so future updates install over the existing app without conflict.
+- Note: because the old builds were signed with a one-time key that no longer exists, this version cannot install over 2.1.0 or earlier. Uninstall the old app once, then install 2.1.1; from then on updates will install normally.
+
 ## 2.1.0
 - Added a Settings screen, opened from the gear button on the home screen.
 - Added theme mode: follow system, light, or dark, applied across the whole UI.
